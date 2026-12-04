@@ -1,11 +1,12 @@
 # Getting started
 1. Install and prepare PostgreSQL.
 2. Install and prepare CoreDNS.
-3. Download the repository (use `git clone git@github.com:MicronationNIC/domain-registrar-site.git`).
+3. Download the repository (use `git clone git@github.com:MicronationNIC/domain-registry-service.git`).
 4. Globally install pm2 using `npm install pm2 -g`.
-5. Prepare the configuration.
-6. Configure the registry's registrar configurations.
-7. Start the service by using `pm2 start server.ts` in the directory containing the `server.ts` file for this repository.
+5. Install the required dependencies using `npm install` in the directory created in step 3.
+6. Prepare the configuration.
+7. Configure the registry's registrar configurations.
+8. Start the service by using `pm2 start server.ts` in the directory containing the `server.ts` file for this repository.
 
 # Preparing the configurations
 1. Create a configuration directory. The service should have read and execute access to this directory (write access is not needed here) and at least execute access to any parent directories to this directory.
@@ -15,7 +16,7 @@
 5. Directly in the configuration directory, create a directory named `registrars`. The service should have at least r-x (0o5) permissions to this directory.
 6. Inside the `registrars` directory, place a file named `registrardb.yaml`. The service should have at least r-- (0o4) permissions to this file. The keys of this file should be the IDs of the registrars, while the values should be the path (relative to the configuration directory, without a leading /) of that registrar's configuration file for this registry. See the section on adding registrars for more information about the `registrardb.yaml` file and the registrar configuration files.
 7. Directly in the configuration directory, create a directory named `ssl`. The service should have at least r-x (0o5) permissions to this directory.
-8. Inside of the `ssl` directory, put your SSL private key under `privkey.pem`. The service should have at least r-- (0o4) permissionss to this file.
+8. Inside of the `ssl` directory, put your SSL private key under `privkey.pem`. The service should have at least r-- (0o4) permissions to this file.
 9. Inside of the `ssl` directory, put your SSL public key chain under `fullchain.pem`. This service should have at least r-- (0o4) permissions to this file.
 10. Directly inside of the configuration directory, add a file called `tos.md`. This service should have at least r-- (0o4) permissions to this file. Inside of this file, write out your Terms of Service.
 11. Directly inside of the directory where your `server.ts` file is for this service, create a new file called `.env` for your environment variables. The service should have at least r-- (0o4) permissions to this file.
@@ -23,16 +24,16 @@
 13. Optionally, add an environment variable for an administrator password hashed with SHA256 at `ADMINPASSWORD`. This feature is not yet implemented.
 14. Optionally, add an environment variable for the port of this service at `PORT`. By default, the port is 9999.
 15. Add an environment variable for `POSTGRES_USER`. This variable should be the user of PostgreSQL that is to be used by the service.
-16. Add an environment varibale for `POSTGRES_HOST`. This variable should be the IP address of PostgreSQL that is to be used by the service.
+16. Add an environment variable for `POSTGRES_HOST`. This variable should be the IP address of PostgreSQL that is to be used by the service.
 17. Add an environment variable for `POSTGRES_DB`. This variable should be the name of the database that is used for this service. If unset, it will use `domain_registry_db`.
 18. Add an environment variable for `POSTGRES_PASSWD`. This variable should be the password of PostgreSQL that is to be used by the service.
 19. Add an environment variable for `POSTGRES_PORT`. This variable should be the port of PostgreSQL that is to be used by the service.
 20. Add an environment variable for `COREDNS_GROUP`. This variable should be the group ID of CoreDNS. It should be a number.
 21. Add an environment variable for `COREDNS_USER`. This variable should be the user ID of CoreDNS. It should be a number.
-22. Add an environment variable for `SOURCE_CODE`. This variable should be the URL that takes the user to the source code of the service. If you are using the original software, set it to https://github.com/MicronationNIC/domain-registry-service. Otherwise, set it to whereever users can access the source code. If left blank, users will get a 404 error when trying to GET /source-code for this service.
+22. Add an environment variable for `SOURCE_CODE`. This variable should be the URL that takes the user to the source code of the service. If you are using the original software, set it to https://github.com/MicronationNIC/domain-registry-service. Otherwise, set it to wherever users can access the source code. If left blank, users will get a 404 error when trying to GET /source-code for this service.
 
 # Configurations of registrars
-The registry service must have at least r-- (0o4) permissions to this file and at least --x (0o1) permissions to the parent directories. The registrardb.yaml file should have an entry for the ID of this registrar to the corresponding configuration file for that registrar's configuration file's file path relative to the registry's configuration directory which should not start with a forwardslash. It is recommended that each registrar gets a directory for configuration in the `registrars` directory of the configuraiton directory. The following are the various configurations that are available for each registrar:
+The registry service must have at least r-- (0o4) permissions to this file and at least --x (0o1) permissions to the parent directories. The registrardb.yaml file should have an entry for the ID of this registrar to the corresponding configuration file for that registrar's configuration file's file path relative to the registry's configuration directory which should not start with a forwardslash. It is recommended that each registrar gets a directory for configuration in the `registrars` directory of the configuration directory. The following are the various configurations that are available for each registrar:
 
 ## registrar-name
 This is the name of the registrar. It is not the same as the registrar ID. The registrar ID is what is used for most in the registry service. The registrar name does not currently serve a function. It can be any string value.
@@ -59,7 +60,7 @@ This is how many milliseconds after the registration of the domain name that the
 Note: this is not part of `tld-authority`. This is the configuration for authenticating the registrar. It consists of the following key-value pairs:
 
 ### filename
-This is the file of the public key. The file path is relative to the configuration directory for the registry service. The registry service must have at least r-- (0o4) permissions to the file specified here and at least --x (0o1) permissions to any parent directory thereof. The file path should not include a forwardslash. The file should be the raw public key encoded in base 64. The registrar site comes with a script to generate such a keypair. The registry should only have the public key.
+This is the file of the public key. The file path is relative to the configuration directory for the registry service. The registry service must have at least r-- (0o4) permissions to the file specified here and at least --x (0o1) permissions to any parent directory thereof. The file path should not start with a forwardslash. The file should be the raw public key encoded in base 64. The registrar site comes with a script to generate such a keypair. The registry should only have the public key.
 
 ### expiry
 This is not yet implemented. When it does get implemented, it would be the number of milliseconds since epoch time at which the key would no longer be valid. It can safely be omitted. It would be a number.
