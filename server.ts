@@ -55,7 +55,9 @@ function checkRegistrarDomainAuthorityForRegistration(registrar: string, domain_
     for (let authority of cfg['tld-authority']) {
         if (authority['tld'] === tld) {
             if (!authority['exclude']?.includes(domain_name)) {
-                return true;
+                if (!(domain_name.split('.')[0].startsWith('xn--') && authority['block-special']?.includes('punycode'))) {
+                    return true;
+                }
             }
         }
     }
@@ -532,7 +534,7 @@ app.post('/register-domain', async (req, res) => {
         });
     }
     // Check that domain name is not already registered
-    let qres0 = await client.query('SELECT expiration, renewal_time FROM public.domains WHERE domain_name = $1', [domain_name_ascii]);
+    let qres0 = await client.query('SELECT FROM public.domains WHERE domain_name = $1', [domain_name_ascii]);
     if (qres0.rowCount !== 0) {
         return res.status(409).json({
             'success': false,
@@ -560,11 +562,15 @@ app.post('/register-domain', async (req, res) => {
     let rt_positive = (renewal_time !== null && renewal_time >= 0);
     if (renewal_time === null) renewal_time = 0;
     
-    let old_expiration = qres0.rows[0]['expiration'] as Date | null;
-    let old_rtv = qres0.rows[0]['renewal_time']  as Date | null;
+    if (typeof expiration_duration === 'string') expiration_duration = parseInt(expiration_duration);
+    if (typeof expiration_duration !== 'number') expiration_duration = null;
     
-    let expiration = (rt_positive && old_expiration !== null) ? new Date(old_expiration.getTime() + renewal_time) : null;
-    let renewal_time_value = (rt_positive && old_rtv !== null) ? new Date(old_rtv.getTime() + renewal_time) : null;
+    let exdu_positive = (expiration_duration !== null && expiration_duration >= 0);
+    if (expiration_duration === null) expiration_duration = 0;
+    
+    let now = new Date().getTime();
+    let expiration = (exdu_positive) ? new Date(now + expiration_duration) : null;
+    let renewal_time_value = (rt_positive) ? new Date(now + renewal_time) : null;
     
     critical_processes_running += 1;
     // Add domain name to the database

@@ -56,6 +56,9 @@ This is how long it takes for a domain to expire after the initial registration.
 ### domain-name-renewal
 This is how many milliseconds after the registration of the domain name that the domain name is to be renewed. Upon renewal, the expiration date and the renewal date increase by this amount of time. The renewal date is the earliest date at which the domain name may be renewed.
 
+### block-special
+This is a list of strings of certain kinds of domain names to block the registration of (it does not apply to renewals nor subdomains). At this time, `punycode` is the only one that is supported, and it blocks any domain names where the first label being registered starts with `xn--`. The rest of the values of the list of strings are ignored. This value is optional.
+
 ## public-key
 Note: this is not part of `tld-authority`. This is the configuration for authenticating the registrar. It consists of the following key-value pairs:
 

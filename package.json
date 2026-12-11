@@ -1,6 +1,6 @@
 {
   "name": "domain-registry-service",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A service for registries of DNS records to amend them with the use of registrars",
   "keywords": [
     "dns",
